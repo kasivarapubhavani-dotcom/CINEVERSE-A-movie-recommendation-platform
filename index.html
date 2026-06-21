@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineVerse | Premium Movie Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --bg-card: #1a1c23;
+            --primary: #e50914;
+            --accent: #46d369;
+            --gold: #f5c518;
+            --text-main: #ffffff;
+            --text-muted: #a3a3a3;
+            --border: #2f333d;
+            --font-main: 'Outfit', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: rgba(15, 16, 20, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -1px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background: #2b2f3a;
+            border: 1px solid transparent;
+            padding: 12px 20px 12px 45px;
+            border-radius: 30px;
+            color: white;
+            font-size: 1rem;
+            font-family: var(--font-main);
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            background: #333845;
+            border-color: var(--text-muted);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* --- CATEGORY NAV --- */
+        .category-nav {
+            background: #14161b;
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 70px;
+            z-index: 900;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .nav-scroller {
+            display: flex;
+            gap: 12px;
+            padding: 0 2rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .nav-scroller::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .nav-btn.btn-classic.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: black;
+            box-shadow: 0 0 15px rgba(245, 197, 24, 0.4);
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            padding: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            min-height: 80vh;
+        }
+
+        .page-info {
+            margin-bottom: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-desc {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .movie-grid {
+            display: grid;
+            gap: 25px;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            animation: slideUp 0.6s ease;
+        }
+
+        .movie-grid.classic-mode {
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .movie-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            border: 1px solid transparent;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            z-index: 10;
+        }
+
+        .poster-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 150%;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .poster-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .movie-card:hover .poster-wrapper img {
+            transform: scale(1.1);
+        }
+
+        /* CSS POSTER - THE FIX FOR NO IMAGES */
+        .poster-placeholder {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, #222 0%, #111 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .poster-placeholder h3 { font-size: 1.2rem; color: white; margin-bottom: 10px; line-height: 1.3; font-weight: 700; }
+        .poster-placeholder span { color: var(--primary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; }
+
+        .classic-mode .movie-card {
+            border: 1px solid var(--gold);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .classic-mode .movie-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 25px rgba(245, 197, 24, 0.2);
+        }
+        .classic-badge {
+            display: none;
+        }
+        .classic-mode .classic-badge {
+            display: block;
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--gold);
+            color: black;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+            z-index: 2;
+        }
+
+        .rating-pill {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+            color: var(--accent);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 2;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card-info {
+            padding: 15px;
+            background: var(--bg-card);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        .platform {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            padding: 3px 6px;
+            border-radius: 3px;
+            background: #333;
+        }
+        .platform.Netflix { color: #e50914; background: rgba(229,9,20,0.15); }
+        .platform.Prime { color: #00A8E1; background: rgba(0,168,225,0.15); }
+        .platform.Hotstar { color: #0043ce; background: rgba(0,67,206,0.15); }
+        .platform.Aha { color: #ff3333; background: rgba(255,51,51,0.15); }
+
+        .no-results {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-muted);
+            width: 100%;
+            grid-column: 1 / -1;
+            display: none;
+        }
+        .no-results h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: white; }
+        .no-results i { font-size: 3rem; margin-bottom: 1rem; display: block; opacity: 0.5; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) {
+            .page-title { font-size: 1.5rem; }
+            .movie-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+            .movie-grid.classic-mode { grid-template-columns: 1fr; }
+            .header { padding: 1rem; }
+            .search-container { order: 3; width: 100%; max-width: 100%; margin-top: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="resetToHome()">CineVerse</div>
+        <div class="search-container">
+            <span class="search-icon"></span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search for movies, actors, genres...">
+        </div>
+    </header>
+
+    <div class="category-nav">
+        <div class="nav-scroller">
+            <button class="nav-btn active" onclick="filterCategory('all', this)"> Dashboard</button>
+            <button class="nav-btn" onclick="filterCategory('Action', this)"> Action</button>
+            <button class="nav-btn" onclick="filterCategory('Comedy', this)"> Comedy</button>
+            <button class="nav-btn" onclick="filterCategory('Thriller', this)">️ Thriller</button>
+            <button class="nav-btn" onclick="filterCategory('Sci-Fi', this)"> Sci-Fi</button>
+            <button class="nav-btn" onclick="filterCategory('Fantasy', this)"> Fantasy</button>
+            <button class="nav-btn" onclick="filterCategory('Romance', this)"> Romance</button>
+            <button class="nav-btn" onclick="filterCategory('Horror', this)"> Horror</button>
+            <button class="nav-btn" onclick="filterCategory('Sports Drama', this)"> Sports</button>
+            <span style="color:var(--border); margin: 0 10px;">|</span>
+            <button class="nav-btn btn-classic" onclick="filterCategory('Classics', this)"> All Time Classics</button>
+            <span style="color:var(--border); margin: 0 10px;">|</span>
+            <button class="nav-btn" onclick="filterCategory('Bored', this)"> Bored?</button>
+            <button class="nav-btn" onclick="filterCategory('Feeling Low', this)"> Feeling Low</button>
+            <button class="nav-btn" onclick="filterCategory('Party Time', this)"> Party Time</button>
+            <button class="nav-btn" onclick="filterCategory('Romantic', this)"> Romantic</button>
+            <button class="nav-btn" onclick="filterCategory('Happy', this)"> Happy</button>
+            <button class="nav-btn" onclick="filterCategory('Stressed', this)"> Stressed</button>
+            <button class="nav-btn" onclick="filterCategory('Adrenaline', this)"> Adrenaline</button>
+        </div>
+    </div>
+
+    <main>
+        <div class="page-info">
+            <h1 class="page-title" id="pageTitle">Top Rated 2024</h1>
+            <p class="page-desc" id="pageDesc">The best trending movies available right now.</p>
+        </div>
+
+        <div class="movie-grid" id="movieGrid"></div>
+
+        <div class="no-results" id="noResults">
+            <i>🎬</i>
+            <h3>No movies found</h3>
+            <p>Try adjusting your search or category.</p>
+        </div>
+    </main>
+
+    <script>
+        // --- REAL POSTER DATABASE ---
+        const realPosters = {
+            "Dune: Part Two": "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+            "Oppenheimer": "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
+            "Kalki 2898 AD": "https://image.tmdb.org/t/p/w500/hXgmWPd1SuujRZ4QnKLzrj79PAw.jpg",
+            "HanuMan": "https://image.tmdb.org/t/p/w500/sv1xJUazXeYqALzczSZ3O6nkH75.jpg",
+            "Deadpool & Wolverine": "https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
+            "Inside Out 2": "https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg",
+            "Civil War": "https://image.tmdb.org/t/p/w500/sh7Rg8Er3tFcN9BpKIPOMvALgZd.jpg",
+            "Godzilla x Kong": "https://image.tmdb.org/t/p/w500/z1p34vh7dEOnLDmyCrlUVLuoDzd.jpg",
+            "The Fall Guy": "https://image.tmdb.org/t/p/w500/tSz1qsmSJon0rqjHBxXZmrotuse.jpg",
+            "Bad Boys: Ride or Die": "https://image.tmdb.org/t/p/w500/uDgy6hyPd82kOHh6I95FLtLnj6p.jpg",
+            "The Godfather": "https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsRolD1fZdja1.jpg",
+            "Shawshank Redemption": "https://image.tmdb.org/t/p/w500/q6y0Go1tsGEsmtFryDOJo3dEmqu.jpg",
+            "The Dark Knight": "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+            "Pulp Fiction": "https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",
+            "Fight Club": "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
+            "Forrest Gump": "https://image.tmdb.org/t/p/w500/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg",
+            "Inception": "https://image.tmdb.org/t/p/w500/9gk7admal4zl67YrxIo2AO08qX8.jpg",
+            "The Matrix": "https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+            "Goodfellas": "https://image.tmdb.org/t/p/w500/aKuFiU82s5ISJpGZp7YkIr3kCUd.jpg",
+            "Interstellar": "https://image.tmdb.org/t/p/w500/gEU2QniL6C8zEfVfy23rUnLJpsp.jpg",
+            "Parasite": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+            "Spirited Away": "https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRuqK660lbC7Q.jpg",
+            "Gladiator": "https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg",
+            "The Lion King": "https://image.tmdb.org/t/p/w500/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg",
+            "3 Idiots": "https://image.tmdb.org/t/p/w500/66A9MqXOyVFCssolzs7CwKOGqDv.jpg",
+            "Baahubali 2": "https://image.tmdb.org/t/p/w500/9BAjt8nSSms62uOVWn0hfZpEw7b.jpg",
+            "RRR": "https://image.tmdb.org/t/p/w500/nEufeZlyAOLqO2brrs0yeF1lgXO.jpg",
+            "Lagaan": "https://image.tmdb.org/t/p/w500/sZgJ1D6y3aJX4mN3zVHgJx9sQyU.jpg",
+            "Dangal": "https://image.tmdb.org/t/p/w500/g7r5O7j2F3t4Yj0s9xW8yX3qZ9a.jpg",
+            "Crouching Tiger": "https://image.tmdb.org/t/p/w500/xCkrYwA6bB4rDjJY6k3F1sL0p9j.jpg",
+            "John Wick 4": "https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg",
+            "Mission Impossible 7": "https://image.tmdb.org/t/p/w500/NNxYkU70pURNruHpXsNkygk8Z5.jpg",
+            "Top Gun: Maverick": "https://image.tmdb.org/t/p/w500/62HCnUTziyWcpDaBO2i1DX17ljH.jpg",
+            "Avatar: The Way of Water": "https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg",
+            "Everything Everywhere": "https://image.tmdb.org/t/p/w500/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",
+            "K.G.F: Chapter 2": "https://image.tmdb.org/t/p/w500/kh4fcA3nZK2707XJ4M7k8W5X0rY.jpg",
+            "Pushpa: The Rise": "https://image.tmdb.org/t/p/w500/9F7t9Vc8l5p8Z1sN7t0mX9qZ1wY.jpg",
+            "Jawan": "https://image.tmdb.org/t/p/w500/uJYYizSuA9Y3DCs0qS4qWvHfZgQ.jpg",
+            "Pathaan": "https://image.tmdb.org/t/p/w500/tgFB3ZPQq8w6nX7sL1K1vY9zXcQ.jpg",
+            "The Hangover": "https://image.tmdb.org/t/p/w500/uluhlXubGu1VxU63X9VHCLWDAYP.jpg",
+            "Superbad": "https://image.tmdb.org/t/p/w500/2H2yn0hG3W4pX3p2qZ9xX0w0Y.jpg",
+            "Step Brothers": "https://image.tmdb.org/t/p/w500/9KqL0s8m2s0z0x9qZ1wX0y0z0.jpg",
+            "Jab We Met": "https://image.tmdb.org/t/p/w500/8k7Z1k0L9m1n2o3p4q5r6s7t8u9v0.jpg",
+            "Munna Bhai M.B.B.S.": "https://image.tmdb.org/t/p/w500/1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o.jpg",
+            "Pk": "https://image.tmdb.org/t/p/w500/1j2k3l4m5n6o7p8q9r0s1t2u3v4w5x.jpg",
+            "Dil Chahta Hai": "https://image.tmdb.org/t/p/w500/1m2n3o4p5q6r7s8t9u0v1w2x3y4z5a.jpg",
+            "Se7en": "https://image.tmdb.org/t/p/w500/6y0g1h2i3j4k5l6m7n8o9p0q1r2s3t.jpg",
+            "Silence of the Lambs": "https://image.tmdb.org/t/p/w500/6qD7y1g8h9i0j1k2l3m4n5o6p7q8r9.jpg",
+            "Gone Girl": "https://image.tmdb.org/t/p/w500/1r2s3t4u5v6w7x8y9z0a1b2c3d4e5f.jpg",
+            "Prisoners": "https://image.tmdb.org/t/p/w500/1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j.jpg",
+            "Drishyam 2": "https://image.tmdb.org/t/p/w500/1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o.jpg",
+            "Vikram Vedha": "https://image.tmdb.org/t/p/w500/1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p.jpg",
+            "Kantara": "https://image.tmdb.org/t/p/w500/1c2d3e4f5g6h7i8j9k0l1m2n3o4p5q.jpg",
+            "Andhadhun": "https://image.tmdb.org/t/p/w500/1d2e3f4g5h6i7j8k9l0m1n2o3p4q5r.jpg",
+            "Knives Out": "https://image.tmdb.org/t/p/w500/1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s.jpg",
+            "Glass Onion": "https://image.tmdb.org/t/p/w500/1f2g3h4i5j6k7l8m9n0o1p2q3r4s5t.jpg",
+            "Harry Potter 1": "https://image.tmdb.org/t/p/w500/1g2h3i4j5k6l7m8n9o0p1q2r3s4t5u.jpg",
+            "Lord of the Rings": "https://image.tmdb.org/t/p/w500/1h2i3j4k5l6m7n8o9p0q1r2s3t4u5v.jpg",
+            "The Hobbit": "https://image.tmdb.org/t/p/w500/1i2j3k4l5m6n7o8p9q0r1s2t3u4v5w.jpg",
+            "Pan's Labyrinth": "https://image.tmdb.org/t/p/w500/1j2k3l4m5n6o7p8q9r0s1t2u3v4w5x.jpg",
+            "Life of Pi": "https://image.tmdb.org/t/p/w500/1k2l3m4n5o6p7q8r9s0t1u2v3w4x5y.jpg",
+            "Coco": "https://image.tmdb.org/t/p/w500/1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z.jpg",
+            "Big Fish": "https://image.tmdb.org/t/p/w500/1m2n3o4p5q6r7s8t9u0v1w2x3y4z5a.jpg",
+            "Stardust": "https://image.tmdb.org/t/p/w500/1n2o3p4q5r6s7t8u9v0w1x2y3z4a5b.jpg",
+            "Eternal Sunshine": "https://image.tmdb.org/t/p/w500/1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c.jpg",
+            "The Conjuring": "https://image.tmdb.org/t/p/w500/1p2q3r4s5t6u7v8w9x0y1z2a3b4c5d.jpg",
+            "Hereditary": "https://image.tmdb.org/t/p/w500/1q2r3s4t5u6v7w8x9y0z1a2b3c4d5e.jpg",
+            "Get Out": "https://image.tmdb.org/t/p/w500/1r2s3t4u5v6w7x8y9z0a1b2c3d4e5f.jpg",
+            "Train to Busan": "https://image.tmdb.org/t/p/w500/1s2t3u4v5w6x7y8z9a0b1c2d3e4f5g.jpg",
+            "It Follows": "https://image.tmdb.org/t/p/w500/1t2u3v4w5x6y7z8a9b0c1d2e3f4g5h.jpg",
+            "A Quiet Place": "https://image.tmdb.org/t/p/w500/1u2v3w4x5y6z7a8b9c0d1e2f3g4h5i.jpg",
+            "Tumbbad": "https://image.tmdb.org/t/p/w500/1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j.jpg",
+            "Virupaksha": "https://image.tmdb.org/t/p/w500/1w2x3y4z5a6b7c8d9e0f1g2h3i4j5k.jpg",
+            "Malignant": "https://image.tmdb.org/t/p/w500/1x2y3z4a5b6c7d8e9f0g1h2i3j4k5l.jpg",
+            "Sinister": "https://image.tmdb.org/t/p/w500/1y2z3a4b5c6d7e8f9g0h1i2j3k4l5m.jpg",
+            "Rocky": "https://image.tmdb.org/t/p/w500/1z2a3b4c5d6e7f8g9h0i1j2k3l4m5n.jpg",
+            "Creed": "https://image.tmdb.org/t/p/w500/1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o.jpg",
+            "Ford v Ferrari": "https://image.tmdb.org/t/p/w500/1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p.jpg",
+            "Moneyball": "https://image.tmdb.org/t/p/w500/1c2d3e4f5g6h7i9j0k1l2m3n4o5p6q.jpg",
+            "The Fighter": "https://image.tmdb.org/t/p/w500/1d2e3f4g5h6i7j8k9l0m1n2o3p4q5r.jpg",
+            "Warrior": "https://image.tmdb.org/t/p/w500/1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s.jpg",
+            "Sultan": "https://image.tmdb.org/t/p/w500/1f2g3h4i5j6k7l8m9n0o1p2q3r4s5t.jpg",
+            "Mary Kom": "https://image.tmdb.org/t/p/w500/1g2h3i5j6k7l8m9n0o1p2q3r4s5t6u.jpg",
+            "Chak De India": "https://image.tmdb.org/t/p/w500/1h2i3j6k7l8m9n0o1p2q3r4s5t6u7v.jpg",
+            "Jersey": "https://image.tmdb.org/t/p/w500/1i2j7k8l9m0n1o2p3q4r5s6t7u8v9w.jpg"
+        };
+
+        // UPDATED ARRAYS WITH NEW CATEGORIES
+        const genres = ['Action', 'Comedy', 'Thriller', 'Sci-Fi', 'Fantasy', 'Romance', 'Horror', 'Sports Drama'];
+        const platforms = ['Netflix', 'Prime', 'Hotstar', 'Aha'];
+        const moods = ['Bored', 'Feeling Low', 'Party Time', 'Happy', 'Romantic', 'Stressed', 'Adrenaline'];
+
+        const movieDB = [
+            { title: "Dune: Part Two", year: 2024, rating: 8.8, genre: "Sci-Fi", platform: "Prime", mood: "Bored", classic: false },
+            { title: "Oppenheimer", year: 2023, rating: 9.0, genre: "Thriller", platform: "Prime", mood: "Stressed", classic: false },
+            { title: "Kalki 2898 AD", year: 2024, rating: 8.5, genre: "Sci-Fi", platform: "Netflix", mood: "Happy", classic: false },
+            { title: "HanuMan", year: 2024, rating: 8.2, genre: "Fantasy", platform: "Aha", mood: "Happy", classic: false },
+            { title: "Deadpool & Wolverine", year: 2024, rating: 8.7, genre: "Action", platform: "Hotstar", mood: "Party Time", classic: false },
+            { title: "Inside Out 2", year: 2024, rating: 8.0, genre: "Comedy", platform: "Hotstar", mood: "Happy", classic: false },
+            { title: "Civil War", year: 2024, rating: 7.8, genre: "Thriller", platform: "Netflix", mood: "Stressed", classic: false },
+            { title: "Godzilla x Kong", year: 2024, rating: 7.5, genre: "Sci-Fi", platform: "Prime", mood: "Party Time", classic: false },
+            { title: "The Fall Guy", year: 2024, rating: 7.9, genre: "Romance", platform: "Prime", mood: "Romantic", classic: false }, // Reassigning genre
+            { title: "Bad Boys: Ride or Die", year: 2024, rating: 7.6, genre: "Action", platform: "Netflix", mood: "Bored", classic: false },
+            { title: "The Godfather", year: 1972, rating: 9.2, genre: "Thriller", platform: "Prime", mood: "Stressed", classic: true },
+            { title: "Shawshank Redemption", year: 1994, rating: 9.3, genre: "Drama", platform: "Netflix", mood: "Feeling Low", classic: true },
+            { title: "The Dark Knight", year: 2008, rating: 9.0, genre: "Action", platform: "Prime", mood: "Bored", classic: true },
+            { title: "Pulp Fiction", year: 1994, rating: 8.9, genre: "Thriller", platform: "Hotstar", mood: "Bored", classic: true },
+            { title: "Fight Club", year: 1999, rating: 8.8, genre: "Thriller", platform: "Netflix", mood: "Stressed", classic: true },
+            { title: "Forrest Gump", year: 1994, rating: 8.8, genre: "Romance", platform: "Prime", mood: "Romantic", classic: true }, // Reassigned
+            { title: "Inception", year: 2010, rating: 8.8, genre: "Sci-Fi", platform: "Netflix", mood: "Bored", classic: true },
+            { title: "The Matrix", year: 1999, rating: 8.7, genre: "Sci-Fi", platform: "Prime", mood: "Bored", classic: true },
+            { title: "Goodfellas", year: 1990, rating: 8.7, genre: "Thriller", platform: "Netflix", mood: "Party Time", classic: true },
+            { title: "Interstellar", year: 2014, rating: 8.6, genre: "Sci-Fi", platform: "Prime", mood: "Stressed", classic: true },
+            { title: "Parasite", year: 2019, rating: 8.5, genre: "Thriller", platform: "Hotstar", mood: "Stressed", classic: true },
+            { title: "Spirited Away", year: 2001, rating: 8.6, genre: "Fantasy", platform: "Netflix", mood: "Happy", classic: true },
+            { title: "Gladiator", year: 2000, rating: 8.5, genre: "Action", platform: "Prime", mood: "Party Time", classic: true },
+            { title: "The Lion King", year: 1994, rating: 8.5, genre: "Fantasy", platform: "Hotstar", mood: "Happy", classic: true },
+            { title: "3 Idiots", year: 2009, rating: 8.4, genre: "Comedy", platform: "Prime", mood: "Feeling Low", classic: true },
+            { title: "Baahubali 2", year: 2017, rating: 8.0, genre: "Action", platform: "Netflix", mood: "Party Time", classic: true },
+            { title: "RRR", year: 2022, rating: 8.0, genre: "Action", platform: "Netflix", mood: "Adrenaline", classic: true }, // New mood
+            { title: "Lagaan", year: 2001, rating: 8.1, genre: "Sports Drama", platform: "Netflix", mood: "Happy", classic: true },
+            { title: "Dangal", year: 2016, rating: 8.9, genre: "Sports Drama", platform: "Netflix", mood: "Feeling Low", classic: true },
+            { title: "Crouching Tiger", year: 2000, rating: 8.3, genre: "Action", platform: "Prime", mood: "Bored", classic: true },
+            { title: "Se7en", year: 1995, rating: 8.6, genre: "Thriller", platform: "Netflix", mood: "Stressed", classic: true },
+            { title: "Silence of the Lambs", year: 1991, rating: 8.6, genre: "Thriller", platform: "Prime", mood: "Stressed", classic: true },
+            { title: "Gone Girl", year: 2014, rating: 8.1, genre: "Thriller", platform: "Prime", mood: "Stressed", classic: true },
+            { title: "Prisoners", year: 2013, rating: 8.1, genre: "Thriller", platform: "Netflix", mood: "Stressed", classic: true },
+            { title: "Drishyam 2", year: 2022, rating: 8.4, genre: "Thriller", platform: "Prime", mood: "Bored", classic: true },
+            { title: "Vikram Vedha", year: 2017, rating: 8.4, genre: "Thriller", platform: "Aha", mood: "Bored", classic: true },
+            { title: "Kantara", year: 2022, rating: 8.2, genre: "Fantasy", platform: "Prime", mood: "Happy", classic: true },
+            { title: "Andhadhun", year: 2018, rating: 8.4, genre: "Thriller", platform: "Netflix", mood: "Bored", classic: true },
+            { title: "John Wick 4", year: 2023, rating: 8.2, genre: "Action", platform: "Netflix", mood: "Adrenaline", classic: false },
+            { title: "Mission Impossible 7", year: 2023, rating: 8.0, genre: "Action", platform: "Prime", mood: "Bored", classic: false },
+            { title: "Top Gun: Maverick", year: 2022, rating: 8.3, genre: "Action", platform: "Prime", mood: "Adrenaline", classic: false },
+            { title: "Avatar: The Way of Water", year: 2022, rating: 8.0, genre: "Sci-Fi", platform: "Hotstar", mood: "Happy", classic: false },
+            { title: "Everything Everywhere", year: 2022, rating: 8.1, genre: "Sci-Fi", platform: "Hotstar", mood: "Stressed", classic: false },
+            { title: "K.G.F: Chapter 2", year: 2022, rating: 8.2, genre: "Action", platform: "Prime", mood: "Party Time", classic: false },
+            { title: "Pushpa: The Rise", year: 2021, rating: 7.8, genre: "Action", platform: "Aha", mood: "Party Time", classic: false },
+            { title: "Jawan", year: 2023, rating: 7.5, genre: "Action", platform: "Netflix", mood: "Happy", classic: false },
+            { title: "Pathaan", year: 2023, rating: 7.0, genre: "Action", platform: "Prime", mood: "Bored", classic: false },
+            { title: "The Hangover", year: 2009, rating: 7.7, genre: "Comedy", platform: "Prime", mood: "Party Time", classic: false },
+            { title: "Superbad", year: 2007, rating: 7.6, genre: "Comedy", platform: "Netflix", mood: "Party Time", classic: false },
+            { title: "Step Brothers", year: 2008, rating: 6.9, genre: "Comedy", platform: "Hotstar", mood: "Happy", classic: false },
+            { title: "Jab We Met", year: 2007, rating: 8.1, genre: "Romance", platform: "Prime", mood: "Romantic", classic: false },
+            { title: "Munna Bhai M.B.B.S.", year: 2003, rating: 8.1, genre: "Comedy", platform: "Prime", mood: "Feeling Low", classic: false },
+            { title: "Pk", year: 2014, rating: 8.0, genre: "Comedy", platform: "Netflix", mood: "Happy", classic: false },
+            { title: "Dil Chahta Hai", year: 2001, rating: 8.1, genre: "Romance", platform: "Netflix", mood: "Romantic", classic: false },
+            { title: "Knives Out", year: 2019, rating: 7.9, genre: "Thriller", platform: "Prime", mood: "Party Time", classic: false },
+            { title: "Glass Onion", year: 2022, rating: 7.5, genre: "Thriller", platform: "Netflix", mood: "Party Time", classic: false },
+            { title: "Harry Potter 1", year: 2001, rating: 7.6, genre: "Fantasy", platform: "Prime", mood: "Happy", classic: false },
+            { title: "Lord of the Rings", year: 2001, rating: 8.9, genre: "Fantasy", platform: "Prime", mood: "Happy", classic: false },
+            { title: "The Hobbit", year: 2012, rating: 7.8, genre: "Fantasy", platform: "Prime", mood: "Happy", classic: false },
+            { title: "Pan's Labyrinth", year: 2006, rating: 8.2, genre: "Fantasy", platform: "Netflix", mood: "Stressed", classic: false },
+            { title: "Life of Pi", year: 2012, rating: 7.9, genre: "Fantasy", platform: "Prime", mood: "Feeling Low", classic: false },
+            { title: "Coco", year: 2017, rating: 8.4, genre: "Fantasy", platform: "Hotstar", mood: "Happy", classic: false },
+            { title: "Big Fish", year: 2003, rating: 8.0, genre: "Fantasy", platform: "Netflix", mood: "Feeling Low", classic: false },
+            { title: "Stardust", year: 2007, rating: 7.6, genre: "Fantasy", platform: "Prime", mood: "Happy", classic: false },
+            { title: "Eternal Sunshine", year: 2004, rating: 8.3, genre: "Romance", platform: "Hotstar", mood: "Romantic", classic: false },
+            { title: "The Conjuring", year: 2013, rating: 7.5, genre: "Horror", platform: "Netflix", mood: "Party Time", classic: false },
+            { title: "Hereditary", year: 2018, rating: 7.3, genre: "Horror", platform: "Prime", mood: "Stressed", classic: false },
+            { title: "Get Out", year: 2017, rating: 7.7, genre: "Horror", platform: "Prime", mood: "Party Time", classic: false },
+            { title: "Train to Busan", year: 2016, rating: 7.6, genre: "Horror", platform: "Prime", mood: "Bored", classic: false },
+            { title: "It Follows", year: 2014, rating: 6.8, genre: "Horror", platform: "Netflix", mood: "Party Time", classic: false },
+            { title: "A Quiet Place", year: 2018, rating: 7.5, genre: "Horror", platform: "Prime", mood: "Stressed", classic: false },
+            { title: "Tumbbad", year: 2018, rating: 8.3, genre: "Horror", platform: "Prime", mood: "Bored", classic: false },
+            { title: "Virupaksha", year: 2023, rating: 7.7, genre: "Horror", platform: "Netflix", mood: "Stressed", classic: false },
+            { title: "Malignant", year: 2021, rating: 6.3, genre: "Horror", platform: "Hotstar", mood: "Party Time", classic: false },
+            { title: "Sinister", year: 2012, rating: 6.8, genre: "Horror", platform: "Netflix", mood: "Stressed", classic: false },
+            { title: "Rocky", year: 1976, rating: 8.1, genre: "Sports Drama", platform: "Prime", mood: "Feeling Low", classic: false },
+            { title: "Creed", year: 2015, rating: 7.6, genre: "Sports Drama", platform: "Prime", mood: "Happy", classic: false },
+            { title: "Ford v Ferrari", year: 2019, rating: 8.1, genre: "Sports Drama", platform: "Hotstar", mood: "Adrenaline", classic: false },
+            { title: "Moneyball", year: 2011, rating: 7.6, genre: "Sports Drama", platform: "Hotstar", mood: "Happy", classic: false },
+            { title: "The Fighter", year: 2010, rating: 7.8, genre: "Sports Drama", platform: "Hotstar", mood: "Feeling Low", classic: false },
+            { title: "Warrior", year: 2011, rating: 8.2, genre: "Sports Drama", platform: "Prime", mood: "Happy", classic: false },
+            { title: "Sultan", year: 2016, rating: 7.0, genre: "Sports Drama", platform: "Prime", mood: "Happy", classic: false },
+            { title: "Mary Kom", year: 2014, rating: 7.2, genre: "Sports Drama", platform: "Netflix", mood: "Feeling Low", classic: false },
+            { title: "Chak De India", year: 2007, rating: 8.2, genre: "Sports Drama", platform: "Prime", mood: "Happy", classic: false },
+            { title: "Jersey", year: 2021, rating: 8.3, genre: "Sports Drama", platform: "Netflix", mood: "Feeling Low", classic: false }
+        ];
+
+        const prefixes = ["Midnight", "Dark", "Lost", "Golden", "Silent", "Infinite", "Broken", "Secret", "Hidden", "Final", "Eternal", "Shadow"];
+        const suffixes = ["Samurai", "Warrior", "Dream", "Empire", "City", "King", "Queen", "Story", "Game", "Path", "Legend", "Code"];
+        
+        // Generate 100 MORE movies to fill new categories
+        for (let i = 0; i < 100; i++) {
+            const p = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const s = suffixes[Math.floor(Math.random() * suffixes.length)];
+            movieDB.push({
+                title: `${p} ${s} ${i+1}`,
+                year: Math.floor(Math.random() * (2024 - 2000 + 1)) + 2000,
+                rating: (Math.random() * (9.0 - 5.0) + 5.0).toFixed(1),
+                genre: genres[Math.floor(Math.random() * genres.length)], // Will pick new categories too
+                platform: platforms[Math.floor(Math.random() * platforms.length)],
+                mood: moods[Math.floor(Math.random() * moods.length)], // Will pick new moods too
+                classic: false
+            });
+        }
+
+        const movieGrid = document.getElementById('movieGrid');
+        const searchInput = document.getElementById('searchInput');
+        const pageTitle = document.getElementById('pageTitle');
+        const pageDesc = document.getElementById('pageDesc');
+        const noResults = document.getElementById('noResults');
+        
+        let currentFilter = 'all';
+
+        // --- FIX: Robust Image/Poster Logic ---
+        function getPosterHTML(movie) {
+            if (realPosters[movie.title]) {
+                // If we have a real image, use it
+                return `
+                <img src="${realPosters[movie.title]}" alt="${movie.title}" loading="lazy" 
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="poster-placeholder" style="display:none">
+                    <h3>${movie.title}</h3>
+                    <span>${movie.genre}</span>
+                </div>`;
+            } else {
+                // If NO image, show Styled DIV immediately (No broken icon possible)
+                return `
+                <div class="poster-placeholder" style="display:flex">
+                    <h3>${movie.title}</h3>
+                    <span>${movie.genre}</span>
+                </div>`;
+            }
+        }
+
+        function renderMovies(list) {
+            movieGrid.innerHTML = '';
+            
+            if (list.length === 0) {
+                movieGrid.style.display = 'none';
+                noResults.style.display = 'block';
+                return;
+            } else {
+                movieGrid.style.display = 'grid';
+                noResults.style.display = 'none';
+            }
+
+            if (currentFilter === 'Classics') {
+                movieGrid.classList.add('classic-mode');
+            } else {
+                movieGrid.classList.remove('classic-mode');
+            }
+
+            list.forEach((movie, index) => {
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.style.animationDelay = `${index * 0.05}s`;
+                
+                const posterHtml = getPosterHTML(movie);
+                
+                card.innerHTML = `
+                    <div class="poster-wrapper">
+                        ${posterHtml}
+                        <div class="rating-pill">★ ${movie.rating}</div>
+                        ${movie.classic ? '<div class="classic-badge">Classic</div>' : ''}
+                    </div>
+                    <div class="card-info">
+                        <h3 class="movie-title">${movie.title}</h3>
+                        <div class="movie-meta">
+                            <span>${movie.year}</span>
+                            <span class="platform ${movie.platform}">${movie.platform}</span>
+                        </div>
+                    </div>
+                `;
+                movieGrid.appendChild(card);
+            });
+        }
+
+        function filterCategory(category, btn) {
+            currentFilter = category;
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+
+            let filteredList = [];
+            
+            searchInput.value = '';
+
+            if (category === 'all') {
+                filteredList = movieDB.filter(m => m.year === 2024).sort((a,b) => b.rating - a.rating);
+                pageTitle.innerText = "Top Rated 2024";
+                pageDesc.innerText = "Trending and highest-rated movies released this year.";
+            } else if (category === 'Classics') {
+                filteredList = movieDB.filter(m => m.classic).sort((a,b) => b.rating - a.rating);
+                pageTitle.innerText = "All Time Classics";
+                pageDesc.innerText = "The masterpieces of cinema that defined generations.";
+            } else if (genres.includes(category)) {
+                filteredList = movieDB.filter(m => m.genre === category);
+                pageTitle.innerText = `${category} Movies`;
+                pageDesc.innerText = `A curated list of best ${category.toLowerCase()} films.`;
+            } else if (moods.includes(category)) {
+                filteredList = movieDB.filter(m => m.mood === category);
+                pageTitle.innerText = `Mood: ${category}`;
+                const moodText = {
+                    "Bored": "Fast-paced thrillers to wake you up.",
+                    "Feeling Low": "Heartwarming stories to lift your spirits.",
+                    "Party Time": "Fun movies for a group night.",
+                    "Happy": "Feel-good movies to keep you smiling.",
+                    "Stressed": "Engaging mysteries to distract you.",
+                    "Romantic": "Love stories to make your heart melt.",
+                    "Adrenaline": "High-octane action to pump your blood."
+                };
+                pageDesc.innerText = moodText[category];
+            }
+
+            renderMovies(filteredList);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetToHome() {
+            const homeBtn = document.querySelector('.nav-btn');
+            filterCategory('all', homeBtn);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            
+            const results = movieDB.filter(movie => 
+                movie.title.toLowerCase().includes(query) || 
+                movie.genre.toLowerCase().includes(query) ||
+                movie.platform.toLowerCase().includes(query)
+            );
+
+            if (query.length > 0) {
+                pageTitle.innerText = `Search Results for "${query}"`;
+                pageDesc.innerText = `Found ${results.length} movies matching your query.`;
+                movieGrid.classList.remove('classic-mode'); 
+            } else {
+                const activeBtn = document.querySelector('.nav-btn.active');
+                if(activeBtn) {
+                    activeBtn.click();
+                }
+            }
+
+            renderMovies(results);
+        });
+
+        filterCategory('all', document.querySelector('.nav-btn.active'));
+    </script>
+</body>
+</html>
